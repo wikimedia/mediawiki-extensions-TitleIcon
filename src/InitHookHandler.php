@@ -24,12 +24,23 @@ namespace MediaWiki\Extension\TitleIcon;
 
 use MalformedTitleException;
 use MediaWiki\Hook\ParserFirstCallInitHook;
-use MediaWiki\MediaWikiServices;
 use MediaWiki\Page\PageReference;
 use MediaWiki\Page\PageReferenceValue;
+use MediaWiki\Title\TitleParser;
 use Parser;
 
 class InitHookHandler implements ParserFirstCallInitHook {
+	private IconManager $iconManager;
+	private TitleParser $titleParser;
+
+	public function __construct(
+		IconManager $iconManager,
+		TitleParser $titleParser
+	) {
+		$this->iconManager = $iconManager;
+		$this->titleParser = $titleParser;
+	}
+
 	/**
 	 * @param Parser $parser
 	 * @return bool|void
@@ -37,19 +48,19 @@ class InitHookHandler implements ParserFirstCallInitHook {
 	public function onParserFirstCallInit( $parser ) {
 		$parser->setFunctionHook(
 			'hidetitleicon',
-			[ self::class, 'hideTitleIcon' ]
+			[ $this, 'hideTitleIcon' ]
 		);
 		$parser->setFunctionHook(
 			'titleicon_file',
-			[ self::class, 'handleFile' ]
+			[ $this, 'handleFile' ]
 		);
 		$parser->setFunctionHook(
 			'titleicon_ooui',
-			[ self::class, 'handleOOUI' ]
+			[ $this, 'handleOOUI' ]
 		);
 		$parser->setFunctionHook(
 			'titleicon_unicode',
-			[ self::class, 'handleUnicode' ]
+			[ $this, 'handleUnicode' ]
 		);
 	}
 
@@ -57,8 +68,8 @@ class InitHookHandler implements ParserFirstCallInitHook {
 	 * @param Parser $parser
 	 * @param string|null $flag 'page', 'category', 'namespace', or 'all'
 	 */
-	public static function hideTitleIcon( Parser $parser, ?string $flag = null ) {
-		MediaWikiServices::getInstance()->getService( "TitleIcon:IconManager" )->hideTitleIcon( $parser, $flag );
+	public function hideTitleIcon( Parser $parser, ?string $flag = null ) {
+		$this->iconManager->hideTitleIcon( $parser, $flag );
 	}
 
 	/**
@@ -66,8 +77,8 @@ class InitHookHandler implements ParserFirstCallInitHook {
 	 * @param string|null $icon
 	 * @param string|null $link
 	 */
-	public static function handleFile( Parser $parser, ?string $icon = null, ?string $link = null ) {
-		self::parseIcons( $parser, Icon::ICON_TYPE_FILE, $icon, $link );
+	public function handleFile( Parser $parser, ?string $icon = null, ?string $link = null ) {
+		$this->parseIcons( $parser, Icon::ICON_TYPE_FILE, $icon, $link );
 	}
 
 	/**
@@ -75,8 +86,8 @@ class InitHookHandler implements ParserFirstCallInitHook {
 	 * @param string|null $icon
 	 * @param string|null $link
 	 */
-	public static function handleOOUI( Parser $parser, ?string $icon = null, ?string $link = null ) {
-		self::parseIcons( $parser, Icon::ICON_TYPE_OOUI, $icon, $link );
+	public function handleOOUI( Parser $parser, ?string $icon = null, ?string $link = null ) {
+		$this->parseIcons( $parser, Icon::ICON_TYPE_OOUI, $icon, $link );
 	}
 
 	/**
@@ -84,8 +95,8 @@ class InitHookHandler implements ParserFirstCallInitHook {
 	 * @param string|null $icon
 	 * @param string|null $link
 	 */
-	public static function handleUnicode( Parser $parser, ?string $icon = null, ?string $link = null ) {
-		self::parseIcons( $parser, Icon::ICON_TYPE_UNICODE, $icon, $link );
+	public function handleUnicode( Parser $parser, ?string $icon = null, ?string $link = null ) {
+		$this->parseIcons( $parser, Icon::ICON_TYPE_UNICODE, $icon, $link );
 	}
 
 	/**
@@ -96,20 +107,19 @@ class InitHookHandler implements ParserFirstCallInitHook {
 	 * @param string|null $icon
 	 * @param string|null $link
 	 */
-	private static function parseIcons( Parser $parser, string $type, ?string $icon, ?string $link ) {
-		$iconManager = MediaWikiServices::getInstance()->getService( "TitleIcon:IconManager" );
-		$iconManager->parseIcons( $parser->getPage(), $type, $icon, self::linkToPageReference( $link ) );
-		$iconManager->saveIcons( $parser );
+	private function parseIcons( Parser $parser, string $type, ?string $icon, ?string $link ) {
+		$this->iconManager->parseIcons( $parser->getPage(), $type, $icon, $this->linkToPageReference( $link ) );
+		$this->iconManager->saveIcons( $parser );
 	}
 
 	/**
 	 * @param string|null $link
 	 * @return PageReference|null
 	 */
-	private static function linkToPageReference( ?string $link ) {
+	private function linkToPageReference( ?string $link ) {
 		if ( $link ) {
 			try {
-				$title = MediaWikiServices::getInstance()->getTitleParser()->parseTitle( $link );
+				$title = $this->titleParser->parseTitle( $link );
 				return PageReferenceValue::localReference( $title->getNamespace(), $title->getDBkey() );
 			} catch ( MalformedTitleException ) {
 				return null;

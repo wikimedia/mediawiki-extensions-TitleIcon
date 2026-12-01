@@ -34,6 +34,7 @@ use MediaWiki\MainConfigNames;
 use MediaWiki\Page\PageIdentity;
 use MediaWiki\Page\PageProps;
 use MediaWiki\Page\PageReference;
+use MediaWiki\Parser\ParserFactory;
 use Mediawiki\Title\Title;
 use Message;
 use Parser;
@@ -45,8 +46,8 @@ class IconManager {
 	/** @var Config */
 	private $config;
 
-	/** @var Parser */
-	private $parser;
+	/** @var ParserFactory */
+	private $parserFactory;
 
 	/** @var TitleParser */
 	private $titleParser;
@@ -83,7 +84,7 @@ class IconManager {
 
 	/**
 	 * @param Config $config
-	 * @param Parser $parser
+	 * @param ParserFactory $parserFactory
 	 * @param TitleParser $titleParser
 	 * @param Language $contentLanguage
 	 * @param PageProps $pageProps
@@ -94,7 +95,7 @@ class IconManager {
 	 */
 	public function __construct(
 		Config $config,
-		Parser $parser,
+		ParserFactory $parserFactory,
 		TitleParser $titleParser,
 		Language $contentLanguage,
 		PageProps $pageProps,
@@ -104,7 +105,7 @@ class IconManager {
 		SMWInterface $smwInterface
 	) {
 		$this->config = $config;
-		$this->parser = $parser;
+		$this->parserFactory = $parserFactory;
 		$this->titleParser = $titleParser;
 		$this->contentLanguage = $contentLanguage;
 		$this->pageProps = $pageProps;
@@ -223,13 +224,13 @@ class IconManager {
 	}
 
 	/**
-	 * @param PageReference $source
+	 * @param PageReference|null $source
 	 * @param string $type
 	 * @param string|null $icon
 	 * @param PageReference|null $link
 	 */
-	public function parseIcons( PageReference $source, string $type, ?string $icon, ?PageReference $link ) {
-		if ( !$icon ) {
+	public function parseIcons( ?PageReference $source, string $type, ?string $icon, ?PageReference $link ) {
+		if ( !$source || !$icon ) {
 			return;
 		}
 
@@ -393,7 +394,7 @@ class IconManager {
 		];
 
 		return Linker::makeImageLink(
-			$this->parser,
+			$this->parserFactory->getMainInstance(),
 			$filetitle,
 			$imagefile,
 			$frameParams,
