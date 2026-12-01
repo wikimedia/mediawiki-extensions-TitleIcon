@@ -67,12 +67,7 @@ class InitHookHandler implements ParserFirstCallInitHook {
 	 * @param string|null $link
 	 */
 	public static function handleFile( Parser $parser, ?string $icon = null, ?string $link = null ) {
-		MediaWikiServices::getInstance()->getService( "TitleIcon:IconManager" )->parseIcons(
-			$parser->getPage(),
-			Icon::ICON_TYPE_FILE,
-			$icon,
-			self::linkToPageReference( $link )
-		);
+		self::parseIcons( $parser, Icon::ICON_TYPE_FILE, $icon, $link );
 	}
 
 	/**
@@ -81,12 +76,7 @@ class InitHookHandler implements ParserFirstCallInitHook {
 	 * @param string|null $link
 	 */
 	public static function handleOOUI( Parser $parser, ?string $icon = null, ?string $link = null ) {
-		MediaWikiServices::getInstance()->getService( "TitleIcon:IconManager" )->parseIcons(
-			$parser->getPage(),
-			Icon::ICON_TYPE_OOUI,
-			$icon,
-			self::linkToPageReference( $link )
-		);
+		self::parseIcons( $parser, Icon::ICON_TYPE_OOUI, $icon, $link );
 	}
 
 	/**
@@ -95,12 +85,21 @@ class InitHookHandler implements ParserFirstCallInitHook {
 	 * @param string|null $link
 	 */
 	public static function handleUnicode( Parser $parser, ?string $icon = null, ?string $link = null ) {
-		MediaWikiServices::getInstance()->getService( "TitleIcon:IconManager" )->parseIcons(
-			$parser->getPage(),
-			Icon::ICON_TYPE_UNICODE,
-			$icon,
-			self::linkToPageReference( $link )
-		);
+		self::parseIcons( $parser, Icon::ICON_TYPE_UNICODE, $icon, $link );
+	}
+
+	/**
+	 * Saves the icons as each one is parsed, since Parsoid does not run ParserAfterParse.
+	 *
+	 * @param Parser $parser
+	 * @param string $type
+	 * @param string|null $icon
+	 * @param string|null $link
+	 */
+	private static function parseIcons( Parser $parser, string $type, ?string $icon, ?string $link ) {
+		$iconManager = MediaWikiServices::getInstance()->getService( "TitleIcon:IconManager" );
+		$iconManager->parseIcons( $parser->getPage(), $type, $icon, self::linkToPageReference( $link ) );
+		$iconManager->saveIcons( $parser );
 	}
 
 	/**

@@ -25,6 +25,7 @@ namespace MediaWiki\Extension\TitleIcon\Test;
 use MediaWiki\Extension\TitleIcon\Icon;
 use MediaWiki\Page\PageReferenceValue;
 use MediaWikiIntegrationTestCase;
+use ParserOptions;
 
 /**
  * @group Database
@@ -287,6 +288,40 @@ class IconManagerTest extends MediaWikiIntegrationTestCase {
 		$this->assertEquals(
 			$jsonCodec->serialize( $expected ),
 			$jsonCodec->serialize( $actual ),
+			$message
+		);
+	}
+
+	public static function provideParsers() {
+		yield [ false, 'legacy parser' ];
+		yield [ true, 'Parsoid' ];
+	}
+
+	/**
+	 * @covers       MediaWiki\Extension\TitleIcon\InitHookHandler::handleFile
+	 * @covers       MediaWiki\Extension\TitleIcon\IconManager::saveIcons
+	 * @dataProvider provideParsers
+	 * @param bool $useParsoid
+	 * @param string $message
+	 */
+	public function testParserOutputPageProperty( bool $useParsoid, string $message ) {
+		$services = $this->getServiceContainer();
+		$page = PageReferenceValue::localReference( NS_MAIN, 'Test Page' );
+		$wikitext = '{{#titleicon_file:Icon1.png}}{{#titleicon_unicode:&#x2605;}}';
+		$parserOptions = ParserOptions::newFromAnon();
+
+		if ( $useParsoid ) {
+			$output = $services->getParsoidParserFactory()->create()->parse( $wikitext, $page, $parserOptions );
+		} else {
+			$output = $services->getParserFactory()->create()->parse( $wikitext, $page, $parserOptions );
+		}
+
+		$this->assertEquals(
+			$services->getJsonCodec()->serialize( [
+				new Icon( $page, 'Icon1.png', Icon::ICON_TYPE_FILE ),
+				new Icon( $page, '&#x2605;', Icon::ICON_TYPE_UNICODE )
+			] ),
+			$output->getPageProperty( Icon::ICON_PROPERTY_NAME ),
 			$message
 		);
 	}
