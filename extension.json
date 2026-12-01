@@ -25,8 +25,7 @@
 	"Hooks": {
 		"ParserFirstCallInit": "init",
 		"BeforePageDisplay": "main",
-		"ShowSearchHitTitle": "main",
-		"ParserAfterParse": "main"
+		"ShowSearchHitTitle": "main"
 	},
 	"HookHandlers": {
 		"init": {
