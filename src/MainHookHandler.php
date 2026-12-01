@@ -22,16 +22,16 @@
 
 namespace MediaWiki\Extension\TitleIcon;
 
-use Config;
 use HtmlArmor;
-use MediaWiki\Hook\BeforePageDisplayHook;
+use MediaWiki\Config\Config;
 use MediaWiki\Linker\LinkRenderer;
+use MediaWiki\Output\Hook\BeforePageDisplayHook;
+use MediaWiki\Output\OutputPage;
 use MediaWiki\Search\Hook\ShowSearchHitTitleHook;
+use MediaWiki\Specials\SpecialSearch;
 use MediaWiki\Title\Title;
-use OutputPage;
 use SearchResult;
 use Skin;
-use SpecialSearch;
 
 class MainHookHandler implements BeforePageDisplayHook, ShowSearchHitTitleHook {
 	public function __construct(

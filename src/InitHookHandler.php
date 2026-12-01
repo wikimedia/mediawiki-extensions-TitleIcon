@@ -22,12 +22,12 @@
 
 namespace MediaWiki\Extension\TitleIcon;
 
-use MalformedTitleException;
 use MediaWiki\Hook\ParserFirstCallInitHook;
 use MediaWiki\Page\PageReference;
 use MediaWiki\Page\PageReferenceValue;
+use MediaWiki\Parser\Parser;
+use MediaWiki\Title\MalformedTitleException;
 use MediaWiki\Title\TitleParser;
-use Parser;
 
 class InitHookHandler implements ParserFirstCallInitHook {
 	public function __construct(
@@ -63,19 +63,19 @@ class InitHookHandler implements ParserFirstCallInitHook {
 	 * @param Parser $parser
 	 * @param string|null $flag 'page', 'category', 'namespace', or 'all'
 	 */
-	public function hideTitleIcon( Parser $parser, ?string $flag = null ) {
+	private function hideTitleIcon( Parser $parser, ?string $flag = null ) {
 		$this->iconManager->hideTitleIcon( $parser, $flag );
 	}
 
-	public function handleFile( Parser $parser, ?string $icon = null, ?string $link = null ) {
+	private function handleFile( Parser $parser, ?string $icon = null, ?string $link = null ) {
 		$this->parseIcons( $parser, Icon::ICON_TYPE_FILE, $icon, $link );
 	}
 
-	public function handleOOUI( Parser $parser, ?string $icon = null, ?string $link = null ) {
+	private function handleOOUI( Parser $parser, ?string $icon = null, ?string $link = null ) {
 		$this->parseIcons( $parser, Icon::ICON_TYPE_OOUI, $icon, $link );
 	}
 
-	public function handleUnicode( Parser $parser, ?string $icon = null, ?string $link = null ) {
+	private function handleUnicode( Parser $parser, ?string $icon = null, ?string $link = null ) {
 		$this->parseIcons( $parser, Icon::ICON_TYPE_UNICODE, $icon, $link );
 	}
 

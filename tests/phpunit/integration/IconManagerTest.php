@@ -25,8 +25,8 @@ namespace MediaWiki\Extension\TitleIcon\Test;
 use MediaWiki\Extension\TitleIcon\Icon;
 use MediaWiki\Extension\TitleIcon\IconManager;
 use MediaWiki\Page\PageReferenceValue;
+use MediaWiki\Parser\ParserOptions;
 use MediaWikiIntegrationTestCase;
-use ParserOptions;
 
 /**
  * @group Database

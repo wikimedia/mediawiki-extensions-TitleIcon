@@ -24,27 +24,27 @@
 
 namespace MediaWiki\Extension\TitleIcon;
 
-use Config;
 use HtmlArmor;
-use Language;
+use MediaWiki\Config\Config;
 use MediaWiki\Json\JsonCodec;
+use MediaWiki\Language\Language;
 use MediaWiki\Linker\Linker;
 use MediaWiki\Linker\LinkRenderer;
 use MediaWiki\MainConfigNames;
+use MediaWiki\Message\Message;
 use MediaWiki\Page\PageIdentity;
 use MediaWiki\Page\PageProps;
 use MediaWiki\Page\PageReference;
+use MediaWiki\Parser\Parser;
 use MediaWiki\Parser\ParserFactory;
+use MediaWiki\Parser\Sanitizer;
 use Mediawiki\Title\Title;
-use Message;
-use Parser;
+use MediaWiki\Title\TitleParser;
 use RepoGroup;
-use Sanitizer;
-use TitleParser;
 
 class IconManager {
 	/** @var Icon[][] array indexed by page name of title icons that are defined on that page */
-	private array $icons;
+	private array $icons = [];
 
 	public const HIDE_PROPERTY_NAME = 'hidetitleicon';
 
@@ -66,7 +66,6 @@ class IconManager {
 		private readonly JsonCodec $jsonCodec,
 		private readonly SMWInterface $smwInterface,
 	) {
-		$this->icons = [];
 	}
 
 	/**
