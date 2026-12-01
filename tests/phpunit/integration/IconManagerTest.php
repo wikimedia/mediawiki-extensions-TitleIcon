@@ -23,6 +23,7 @@
 namespace MediaWiki\Extension\TitleIcon\Test;
 
 use MediaWiki\Extension\TitleIcon\Icon;
+use MediaWiki\Extension\TitleIcon\IconManager;
 use MediaWiki\Page\PageReferenceValue;
 use MediaWikiIntegrationTestCase;
 use ParserOptions;
@@ -323,6 +324,47 @@ class IconManagerTest extends MediaWikiIntegrationTestCase {
 			] ),
 			$output->getPageProperty( Icon::ICON_PROPERTY_NAME ),
 			$message
+		);
+	}
+
+	/**
+	 * @covers       MediaWiki\Extension\TitleIcon\InitHookHandler::hideTitleIcon
+	 * @covers       MediaWiki\Extension\TitleIcon\IconManager::hideTitleIcon
+	 * @dataProvider provideParsers
+	 * @param bool $useParsoid
+	 * @param string $message
+	 */
+	public function testHideTitleIconPageProperty( bool $useParsoid, string $message ) {
+		$services = $this->getServiceContainer();
+		$page = PageReferenceValue::localReference( NS_MAIN, 'Test Page' );
+		$wikitext = '{{#hidetitleicon:namespace}}{{#hidetitleicon:bogus}}{{#hidetitleicon:page}}';
+		$parserOptions = ParserOptions::newFromAnon();
+
+		if ( $useParsoid ) {
+			$output = $services->getParsoidParserFactory()->create()->parse( $wikitext, $page, $parserOptions );
+		} else {
+			$output = $services->getParserFactory()->create()->parse( $wikitext, $page, $parserOptions );
+		}
+
+		$this->assertSame(
+			'namespace,page',
+			$output->getPageProperty( IconManager::HIDE_PROPERTY_NAME ),
+			$message
+		);
+	}
+
+	/**
+	 * @covers MediaWiki\Extension\TitleIcon\IconManager::getIcons
+	 */
+	public function testHideTitleIconAppliesOnlyToItsPage() {
+		$manager = $this->getServiceContainer()->getService( 'TitleIcon:IconManager' );
+		$jsonCodec = $this->getServiceContainer()->getJsonCodec();
+		$this->insertPage( 'Hidden Page', '{{#titleicon_file:Icon1.png}}{{#hidetitleicon:page}}' );
+		$shown = $this->insertPage( 'Shown Page', '{{#titleicon_file:Icon2.png}}' )['title'];
+
+		$this->assertEquals(
+			$jsonCodec->serialize( [ new Icon( $shown, 'Icon2.png', Icon::ICON_TYPE_FILE ) ] ),
+			$jsonCodec->serialize( $manager->getIcons( $shown ) )
 		);
 	}
 }

@@ -58,7 +58,7 @@ class InitHookHandler implements ParserFirstCallInitHook {
 	 * @param string|null $flag 'page', 'category', 'namespace', or 'all'
 	 */
 	public static function hideTitleIcon( Parser $parser, ?string $flag = null ) {
-		MediaWikiServices::getInstance()->getService( "TitleIcon:IconManager" )->hideTitleIcon( $flag );
+		MediaWikiServices::getInstance()->getService( "TitleIcon:IconManager" )->hideTitleIcon( $parser, $flag );
 	}
 
 	/**
