@@ -43,35 +43,8 @@ use Sanitizer;
 use TitleParser;
 
 class IconManager {
-	/** @var Config */
-	private $config;
-
-	/** @var ParserFactory */
-	private $parserFactory;
-
-	/** @var TitleParser */
-	private $titleParser;
-
-	/** @var Language */
-	private $contentLanguage;
-
-	/** @var PageProps */
-	private $pageProps;
-
-	/** @var RepoGroup */
-	private $repoGroup;
-
-	/** @var LinkRenderer */
-	private $linkRenderer;
-
-	/** @var JsonCodec */
-	private $jsonCodec;
-
-	/** @var SMWInterface */
-	private $smwInterface;
-
 	/** @var Icon[][] array indexed by page name of title icons that are defined on that page */
-	private $icons;
+	private array $icons;
 
 	public const HIDE_PROPERTY_NAME = 'hidetitleicon';
 
@@ -82,37 +55,17 @@ class IconManager {
 	/** @var true[][] array indexed by page name of the hide flags set by #hidetitleicon on that page */
 	private $hidden = [];
 
-	/**
-	 * @param Config $config
-	 * @param ParserFactory $parserFactory
-	 * @param TitleParser $titleParser
-	 * @param Language $contentLanguage
-	 * @param PageProps $pageProps
-	 * @param RepoGroup $repoGroup
-	 * @param LinkRenderer $linkRenderer
-	 * @param JsonCodec $jsonCodec
-	 * @param SMWInterface $smwInterface
-	 */
 	public function __construct(
-		Config $config,
-		ParserFactory $parserFactory,
-		TitleParser $titleParser,
-		Language $contentLanguage,
-		PageProps $pageProps,
-		RepoGroup $repoGroup,
-		LinkRenderer $linkRenderer,
-		JsonCodec $jsonCodec,
-		SMWInterface $smwInterface
+		private readonly Config $config,
+		private readonly ParserFactory $parserFactory,
+		private readonly TitleParser $titleParser,
+		private readonly Language $contentLanguage,
+		private readonly PageProps $pageProps,
+		private readonly RepoGroup $repoGroup,
+		private readonly LinkRenderer $linkRenderer,
+		private readonly JsonCodec $jsonCodec,
+		private readonly SMWInterface $smwInterface,
 	) {
-		$this->config = $config;
-		$this->parserFactory = $parserFactory;
-		$this->titleParser = $titleParser;
-		$this->contentLanguage = $contentLanguage;
-		$this->pageProps = $pageProps;
-		$this->repoGroup = $repoGroup;
-		$this->linkRenderer = $linkRenderer;
-		$this->jsonCodec = $jsonCodec;
-		$this->smwInterface = $smwInterface;
 		$this->icons = [];
 	}
 
@@ -201,9 +154,6 @@ class IconManager {
 		return $this->icons[$key];
 	}
 
-	/**
-	 * @param PageIdentity $page
-	 */
 	private function queryPagePropsIcons( PageIdentity $page ): void {
 		$icons = $this->pageProps->getProperties( $page, Icon::ICON_PROPERTY_NAME );
 		$pageId = $page->getId();
@@ -223,12 +173,6 @@ class IconManager {
 		}
 	}
 
-	/**
-	 * @param PageReference|null $source
-	 * @param string $type
-	 * @param string|null $icon
-	 * @param PageReference|null $link
-	 */
 	public function parseIcons( ?PageReference $source, string $type, ?string $icon, ?PageReference $link ) {
 		if ( !$source || !$icon ) {
 			return;
@@ -237,9 +181,6 @@ class IconManager {
 		$this->addIcon( $source, new Icon( $source, $icon, $type, $link ) );
 	}
 
-	/**
-	 * @param Parser $parser
-	 */
 	public function saveIcons( Parser $parser ): void {
 		$title = Title::castFromPageReference( $parser->getPage() );
 		if ( $title ) {
@@ -253,10 +194,6 @@ class IconManager {
 		}
 	}
 
-	/**
-	 * @param PageReference $source
-	 * @param Icon $icon
-	 */
 	private function addIcon( PageReference $source, Icon $icon ): void {
 		$key = self::getKeyForPage( $source );
 		if ( !isset( $this->icons[$key] ) ) {
@@ -270,10 +207,6 @@ class IconManager {
 		$this->icons[$key][] = $icon;
 	}
 
-	/**
-	 * @param PageReference $source
-	 * @return string
-	 */
 	public function getHTML( PageReference $source ): string {
 		$key = self::getKeyForPage( $source );
 		if ( !isset( $this->icons[$key] ) ) {
@@ -355,10 +288,6 @@ class IconManager {
 		return $hidden;
 	}
 
-	/**
-	 * @param Icon $icon
-	 * @return string
-	 */
 	private function getFileIconHTML( Icon $icon ): string {
 		$filename = $icon->getIcon();
 		$filetitle = Title::newFromText( $filename, NS_FILE );
@@ -402,10 +331,6 @@ class IconManager {
 			) . "\u{00A0}";
 	}
 
-	/**
-	 * @param Icon $icon
-	 * @return string
-	 */
 	private function getOOUIIconHTML( Icon $icon ): string {
 		$linkTitle = $icon->getLink();
 		if ( !$linkTitle ) {
@@ -421,10 +346,6 @@ class IconManager {
 		) . "\u{00A0}";
 	}
 
-	/**
-	 * @param Icon $icon
-	 * @return string
-	 */
 	private function getUnicodeIconHTML( Icon $icon ): string {
 		$linkTitle = $icon->getLink();
 		if ( !$linkTitle ) {
@@ -436,10 +357,6 @@ class IconManager {
 		) . "\u{00A0}";
 	}
 
-	/**
-	 * @param PageReference $page
-	 * @return string
-	 */
 	private static function getKeyForPage( PageReference $page ): string {
 		return 'ns' . $page->getNamespace() . ':' . $page->getDBkey();
 	}

@@ -30,15 +30,10 @@ use MediaWiki\Title\TitleParser;
 use Parser;
 
 class InitHookHandler implements ParserFirstCallInitHook {
-	private IconManager $iconManager;
-	private TitleParser $titleParser;
-
 	public function __construct(
-		IconManager $iconManager,
-		TitleParser $titleParser
+		private readonly IconManager $iconManager,
+		private readonly TitleParser $titleParser,
 	) {
-		$this->iconManager = $iconManager;
-		$this->titleParser = $titleParser;
 	}
 
 	/**
@@ -48,19 +43,19 @@ class InitHookHandler implements ParserFirstCallInitHook {
 	public function onParserFirstCallInit( $parser ) {
 		$parser->setFunctionHook(
 			'hidetitleicon',
-			[ $this, 'hideTitleIcon' ]
+			$this->hideTitleIcon( ... )
 		);
 		$parser->setFunctionHook(
 			'titleicon_file',
-			[ $this, 'handleFile' ]
+			$this->handleFile( ... )
 		);
 		$parser->setFunctionHook(
 			'titleicon_ooui',
-			[ $this, 'handleOOUI' ]
+			$this->handleOOUI( ... )
 		);
 		$parser->setFunctionHook(
 			'titleicon_unicode',
-			[ $this, 'handleUnicode' ]
+			$this->handleUnicode( ... )
 		);
 	}
 
@@ -72,51 +67,27 @@ class InitHookHandler implements ParserFirstCallInitHook {
 		$this->iconManager->hideTitleIcon( $parser, $flag );
 	}
 
-	/**
-	 * @param Parser $parser
-	 * @param string|null $icon
-	 * @param string|null $link
-	 */
 	public function handleFile( Parser $parser, ?string $icon = null, ?string $link = null ) {
 		$this->parseIcons( $parser, Icon::ICON_TYPE_FILE, $icon, $link );
 	}
 
-	/**
-	 * @param Parser $parser
-	 * @param string|null $icon
-	 * @param string|null $link
-	 */
 	public function handleOOUI( Parser $parser, ?string $icon = null, ?string $link = null ) {
 		$this->parseIcons( $parser, Icon::ICON_TYPE_OOUI, $icon, $link );
 	}
 
-	/**
-	 * @param Parser $parser
-	 * @param string|null $icon
-	 * @param string|null $link
-	 */
 	public function handleUnicode( Parser $parser, ?string $icon = null, ?string $link = null ) {
 		$this->parseIcons( $parser, Icon::ICON_TYPE_UNICODE, $icon, $link );
 	}
 
 	/**
 	 * Saves the icons as each one is parsed, since Parsoid does not run ParserAfterParse.
-	 *
-	 * @param Parser $parser
-	 * @param string $type
-	 * @param string|null $icon
-	 * @param string|null $link
 	 */
 	private function parseIcons( Parser $parser, string $type, ?string $icon, ?string $link ) {
 		$this->iconManager->parseIcons( $parser->getPage(), $type, $icon, $this->linkToPageReference( $link ) );
 		$this->iconManager->saveIcons( $parser );
 	}
 
-	/**
-	 * @param string|null $link
-	 * @return PageReference|null
-	 */
-	private function linkToPageReference( ?string $link ) {
+	private function linkToPageReference( ?string $link ): ?PageReference {
 		if ( $link ) {
 			try {
 				$title = $this->titleParser->parseTitle( $link );

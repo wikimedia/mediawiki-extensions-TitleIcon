@@ -30,21 +30,14 @@ use SMW\StoreFactory;
 use SMWDataItem;
 
 class SMWInterface {
-	/** @var bool */
-	private $isLoaded;
+	private readonly bool $isLoaded;
 
-	/**
-	 * @param ExtensionRegistry $extensionRegistry
-	 */
 	public function __construct(
 		ExtensionRegistry $extensionRegistry
 	) {
 		$this->isLoaded = $extensionRegistry->isLoaded( 'SemanticMediaWiki' );
 	}
 
-	/**
-	 * @return bool
-	 */
 	public function isLoaded(): bool {
 		return $this->isLoaded;
 	}

@@ -32,31 +32,13 @@ use MediaWiki\Json\JsonCodec;
  * @ingroup API
  */
 class ApiQueryTitleIcons extends ApiQueryBase {
-	/**
-	 * @var IconManager
-	 */
-	private $iconManager;
-
-	/**
-	 * @var JsonCodec
-	 */
-	private $jsonCodec;
-
-	/**
-	 * @param ApiQuery $query
-	 * @param string $moduleName
-	 * @param IconManager $iconManager
-	 * @param JsonCodec $jsonCodec
-	 */
 	public function __construct(
 		ApiQuery $query,
 		string $moduleName,
-		IconManager $iconManager,
-		JsonCodec $jsonCodec
+		private readonly IconManager $iconManager,
+		private readonly JsonCodec $jsonCodec,
 	) {
 		parent::__construct( $query, $moduleName );
-		$this->iconManager = $iconManager;
-		$this->jsonCodec = $jsonCodec;
 	}
 
 	public function execute(): void {
@@ -86,9 +68,6 @@ class ApiQueryTitleIcons extends ApiQueryBase {
 		];
 	}
 
-	/**
-	 * @return string
-	 */
 	public function getHelpUrls(): string {
 		return 'https://www.mediawiki.org/wiki/Special:MyLanguage/Extension:TitleIcon';
 	}

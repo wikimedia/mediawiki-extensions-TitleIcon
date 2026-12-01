@@ -34,28 +34,11 @@ use Skin;
 use SpecialSearch;
 
 class MainHookHandler implements BeforePageDisplayHook, ShowSearchHitTitleHook {
-	/** @var IconManager */
-	private $iconManager;
-
-	/** @var Config */
-	private $config;
-
-	/** @var LinkRenderer */
-	private $linkRenderer;
-
-	/**
-	 * @param IconManager $iconManager
-	 * @param Config $config
-	 * @param LinkRenderer $linkRenderer
-	 */
 	public function __construct(
-		IconManager $iconManager,
-		Config $config,
-		LinkRenderer $linkRenderer
+		private readonly IconManager $iconManager,
+		private readonly Config $config,
+		private readonly LinkRenderer $linkRenderer,
 	) {
-		$this->iconManager = $iconManager;
-		$this->config = $config;
-		$this->linkRenderer = $linkRenderer;
 	}
 
 	/**

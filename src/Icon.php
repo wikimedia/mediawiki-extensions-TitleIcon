@@ -40,69 +40,39 @@ class Icon implements JsonUnserializable {
 
 	public const ICON_PROPERTY_NAME = 'titleicons';
 
-	/** @var PageReference */
-	private $source;
+	private readonly string $icon;
 
-	/** @var string */
-	private $icon;
-
-	/** @var string */
-	private $type;
-
-	/** @var PageReference|null */
-	private $link;
-
-	/**
-	 * @param PageReference $source
-	 * @param string $icon
-	 * @param string $type
-	 * @param PageReference|null $link
-	 */
-	public function __construct( PageReference $source, string $icon, string $type, ?PageReference $link = null ) {
+	public function __construct(
+		private readonly PageReference $source,
+		string $icon,
+		private readonly string $type,
+		private readonly ?PageReference $link = null,
+	) {
 		Assert::parameter( self::isValidType( $type ), '$type', '$type is not a valid icon type' );
-		$this->source = $source;
 		if ( $type === self::ICON_TYPE_FILE ) {
 			$title = Title::newFromText( $icon, NS_FILE );
 			$this->icon = $title ? $title->getPrefixedText() : '';
 		} else {
 			$this->icon = $icon;
 		}
-		$this->type = $type;
-		$this->link = $link;
 	}
 
-	/**
-	 * @return PageReference
-	 */
 	public function getSource(): PageReference {
 		return $this->source;
 	}
 
-	/**
-	 * @return string
-	 */
 	public function getIcon(): string {
 		return $this->icon;
 	}
 
-	/**
-	 * @return string
-	 */
 	public function getType(): string {
 		return $this->type;
 	}
 
-	/**
-	 * @return PageReference|null
-	 */
 	public function getLink(): ?PageReference {
 		return $this->link;
 	}
 
-	/**
-	 * @param string $type
-	 * @return bool
-	 */
 	private static function isValidType( string $type ): bool {
 		return in_array(
 			$type,
@@ -114,12 +84,7 @@ class Icon implements JsonUnserializable {
 		);
 	}
 
-	/**
-	 * @param JsonUnserializer $unserializer
-	 * @param array $json
-	 * @return Icon
-	 */
-	public static function newFromJsonArray( JsonUnserializer $unserializer, array $json ) {
+	public static function newFromJsonArray( JsonUnserializer $unserializer, array $json ): Icon {
 		if ( !isset( $json['source-dbkey'] )
 			|| !isset( $json['source-namespace'] )
 			|| !isset( $json['icon'] )
@@ -140,9 +105,6 @@ class Icon implements JsonUnserializable {
 		);
 	}
 
-	/**
-	 * @return array
-	 */
 	protected function toJsonArray(): array {
 		$result = [
 			'source-dbkey' => $this->source->getDBkey(),
