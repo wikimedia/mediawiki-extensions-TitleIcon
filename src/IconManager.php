@@ -311,7 +311,7 @@ class IconManager {
 		}
 
 		$frameParams = [
-			'link-title' => $linkTarget,
+			'link-title' => Title::castFromPageReference( $linkTarget ),
 			'alt' => $tooltip,
 			'title' => $tooltip
 		];
